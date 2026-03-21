@@ -1,15 +1,13 @@
 
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Heart, ShoppingCart, Bell, Moon, Sun, User } from 'lucide-react';
+import { Search, Heart, ShoppingCart, Bell, User } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
-import { useUIStore } from '../../store/uiStore';
 import { appConfig } from '../../config/appConfig';
 
 export default function Navbar() {
   const { user } = useAuthStore();
   const cartCount = useCartStore(s => s.getCartCount());
-  const { theme, toggleTheme } = useUIStore();
   const navigate = useNavigate();
   // const [menuOpen, setMenuOpen] = useState(false);
 
@@ -28,9 +26,7 @@ export default function Navbar() {
             <Search size={20} />
           </button>
           
-          <button className="navbar-action-btn" onClick={toggleTheme} title="Toggle theme">
-            {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
-          </button>
+
 
           {user && (
             <>

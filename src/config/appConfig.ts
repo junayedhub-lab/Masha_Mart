@@ -31,7 +31,7 @@ export const appConfig = {
     warning_color: '#F57C00',
     font_family_primary: 'Poppins',
     font_family_secondary: 'Roboto',
-    dark_mode_support: true,
+    dark_mode_support: false,
     default_theme: 'light' as 'light' | 'dark' | 'system',
   },
 
@@ -141,7 +141,7 @@ export const appConfig = {
       { id: 'cancelled', label: 'Cancelled', color: '#F44336' },
       { id: 'returned', label: 'Returned', color: '#795548' },
     ],
-    allow_cancel_before: 'shipped',
+    allow_cancel_before: 'confirmed',
     allow_return_within_days: 7,
     invoice_prefix: 'MM',
     invoice_footer_text: 'Thank you for shopping with Masha Mart!',
@@ -170,7 +170,7 @@ export const appConfig = {
     wishlist: true,
     recently_viewed: true,
     product_share: true,
-    dark_mode: true,
+    dark_mode: false,
   },
 } as const;
 

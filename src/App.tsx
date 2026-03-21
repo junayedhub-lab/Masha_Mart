@@ -27,7 +27,7 @@ function App() {
   }, [user, fetchCart, fetchWishlist]);
 
   // Hide Navbar and BottomNav on full-screen auth/onboarding pages
-  const hideNavs = ['/login', '/signup', '/forgot-password', '/onboarding', '/'].includes(location.pathname);
+  const hideNavs = ['/login', '/signup', '/forgot-password', '/onboarding'].includes(location.pathname);
 
   if (!initialized) {
     return (
