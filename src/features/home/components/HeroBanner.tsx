@@ -33,11 +33,11 @@ export default function HeroBanner({ banners = [], staticBanner }: HeroBannerPro
 
   return (
     <div className="container py-2 md:py-6 px-2 md:px-4 overflow-hidden">
-      <div className="flex flex-row gap-2 md:gap-4 justify-center items-stretch w-full mx-auto" style={{ maxWidth: '1200px' }}>
+      <div className="flex flex-col md:flex-row gap-2 md:gap-4 justify-center items-stretch w-full mx-auto" style={{ maxWidth: '1200px' }}>
         
         {/* Left Side: Slider Banner (Ratio 2:1) */}
         <div 
-          className="relative flex-[2] overflow-hidden bg-gray-50 group cursor-pointer border border-gray-100" 
+          className="relative w-full md:flex-[2] overflow-hidden bg-gray-50 group cursor-pointer border border-gray-100" 
           style={{ height: 'auto', aspectRatio: '2/1' }}
           onClick={() => handleNavigate(sliderBanners[current])}
         >
@@ -110,7 +110,7 @@ export default function HeroBanner({ banners = [], staticBanner }: HeroBannerPro
         {/* Right Side: Static Banner (Ratio 1:1) */}
         {staticBanner && (
           <div 
-            className="relative flex-1 overflow-hidden bg-gray-50 cursor-pointer border border-gray-100 shrink-0" 
+            className="hidden md:block relative flex-1 overflow-hidden bg-gray-50 cursor-pointer border border-gray-100 shrink-0" 
             style={{ height: 'auto', aspectRatio: '1/1' }}
             onClick={() => handleNavigate(staticBanner)}
           >

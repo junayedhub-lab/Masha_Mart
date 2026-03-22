@@ -1,4 +1,4 @@
-import { Heart, Star } from 'lucide-react';
+import { Heart, ShoppingCart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency, truncateText } from '../../lib/utils';
 import type { Product } from '../../types';
@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { useWishlistStore } from '../../store/wishlistStore';
 import { useAuthStore } from '../../store/authStore';
 import toast from 'react-hot-toast';
-import { appConfig } from '../../config/appConfig';
+import { useCartStore } from '../../store/cartStore';
 
 interface ProductCardProps {
   product: Product;
@@ -16,6 +16,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { toggleWishlist, isInWishlist } = useWishlistStore();
+  const { addToCart } = useCartStore();
 
   const isWishlisted = isInWishlist(product.id);
 
@@ -27,6 +28,26 @@ export default function ProductCard({ product }: ProductCardProps) {
       return;
     }
     toggleWishlist(user.id, product.id);
+  };
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    
+    // Check if product has variants (if it does, we should probably navigate to detail page to choose)
+    // For now, let's just add to cart with default or first variant if simple.
+    // If complex, navigate to detail.
+    if ((product as any).has_variants) {
+      navigate(`/products/${product.slug}`);
+      return;
+    }
+
+    const { error } = await addToCart(product.id);
+    if (!error) {
+      toast.success('Added to cart!');
+    } else {
+      toast.error('Could not add to cart');
+    }
   };
 
   return (
@@ -63,26 +84,26 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Info */}
       <div className="product-card-info">
-        {product.brand && (
-          <span className="product-card-brand">{product.brand}</span>
-        )}
+
         <h3 className="product-card-name">{truncateText(product.name, 45)}</h3>
 
-        {/* Rating */}
-        {appConfig.business.enable_reviews && (
-          <div className="product-card-rating">
-            <Star size={12} fill="#FFB300" stroke="#FFB300" />
-            <span>{Number(product.avg_rating || 0).toFixed(1)}</span>
-            <span className="product-card-reviews">({product.review_count || 0})</span>
-          </div>
-        )}
 
-        {/* Price */}
+        {/* Price & Cart row */}
         <div className="product-card-price-row">
-          <span className="price">{formatCurrency(product.price)}</span>
-          {product.original_price && product.original_price > product.price && (
-            <span className="price-original">{formatCurrency(product.original_price)}</span>
-          )}
+          <div className="price-group">
+            <span className="price">{formatCurrency(product.price)}</span>
+            {product.original_price && product.original_price > product.price && (
+              <span className="price-original">{formatCurrency(product.original_price)}</span>
+            )}
+          </div>
+          
+          <button 
+            className="product-card-cart-btn"
+            onClick={handleAddToCart}
+            title="Add to Cart"
+          >
+            <ShoppingCart size={16} />
+          </button>
         </div>
       </div>
 
@@ -175,6 +196,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         .product-card-price-row {
           display: flex;
           align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .price-group {
+          display: flex;
+          align-items: center;
           gap: 6px;
         }
         .product-card-price-row .price {
@@ -182,6 +209,26 @@ export default function ProductCard({ product }: ProductCardProps) {
         }
         .product-card-price-row .price-original {
           font-size: 12px;
+        }
+        .product-card-cart-btn {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: var(--primary);
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: var(--transition);
+          box-shadow: 0 4px 10px rgba(var(--primary-rgb), 0.2);
+        }
+        .product-card-cart-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 12px rgba(var(--primary-rgb), 0.3);
+          background: var(--primary-dark);
+        }
+        .product-card-cart-btn:active {
+          transform: scale(0.95);
         }
       `}</style>
     </motion.div>

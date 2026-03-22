@@ -130,10 +130,17 @@ body {
   padding-right: 16px;
 }
 
-/* Page wrapper — accounts for bottom nav */
+/* Page wrapper — accounts for bottom nav on mobile */
 .page-wrapper {
-  padding-bottom: calc(var(--bottom-nav-height) + 16px);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--navbar-height, 0px));
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 767px) {
+  .page-wrapper {
+    padding-bottom: calc(var(--bottom-nav-height) + 20px);
+  }
 }
 
 /* Buttons */

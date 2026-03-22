@@ -8,7 +8,7 @@ import { appConfig } from '../../../config/appConfig';
 import type { Address } from '../../../types';
 import toast from 'react-hot-toast';
 import LoadingSpinner from '../../../components/shared/LoadingSpinner';
-import { MapPin, CreditCard, ShieldCheck } from 'lucide-react';
+import { MapPin, CreditCard, ShieldCheck, Tag, X } from 'lucide-react';
 
 export default function CheckoutPage() {
   const { items, getCartTotal, clearCart } = useCartStore();
@@ -17,6 +17,8 @@ export default function CheckoutPage() {
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<string>('');
+  
+  const [shippingConfig, setShippingConfig] = useState<any>(appConfig.shipping);
   
   // Guest / New Address Form
   const [guestForm, setGuestForm] = useState<any>({
@@ -32,12 +34,25 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [placingOrder, setPlacingOrder] = useState(false);
 
+  // Coupon Section
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+
   useEffect(() => {
     if (items.length === 0) {
       navigate('/cart');
       return;
     }
     async function load() {
+      // Fetch dynamic shipping config
+      const { data: configData } = await supabase.from('app_config').select('value').eq('key', 'shipping_config').single();
+      if (configData) {
+        setShippingConfig(configData.value);
+        setGuestForm((prev: any) => ({ ...prev, district: configData.value.zones[0]?.name || prev.district }));
+      }
+
       if (user) {
         const { data } = await (supabase as any).from('addresses').select('*').eq('user_id', user.id).order('is_default', { ascending: false });
         if (data && data.length > 0) {
@@ -52,7 +67,7 @@ export default function CheckoutPage() {
       setLoading(false);
     }
     load();
-  }, [user, items.length, navigate]);
+  }, [user?.id, items.length]); // Use user?.id not user object to avoid re-runs on profile updates
 
   const subtotal = getCartTotal();
   // Compute shipping zone: use selected address object, OR guest form if creating new
@@ -60,9 +75,66 @@ export default function CheckoutPage() {
     ? addresses.find(a => a.id === selectedAddress)?.district || ''
     : guestForm.district;
 
-  const shippingZone = appConfig.shipping.zones.find(z => activeZoneName.includes(z.name))?.name || appConfig.shipping.zones[0].name;
-  const shipping = getShippingFee(shippingZone, subtotal);
-  const total = subtotal + shipping;
+  const shippingZone = shippingConfig.zones.find((z: any) => activeZoneName.includes(z.name))?.name || shippingConfig.zones[0]?.name || appConfig.shipping.zones[0].name;
+  const shipping = getShippingFee(shippingZone, subtotal, shippingConfig);
+  const total = subtotal + shipping - discountAmount;
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setValidatingCoupon(true);
+    try {
+      const { data, error } = await supabase
+        .from('coupons')
+        .select('*')
+        .eq('code', couponCode.trim().toUpperCase())
+        .eq('is_active', true)
+        .single();
+
+      if (error || !data) {
+        toast.error('Invalid or expired coupon');
+        setAppliedCoupon(null);
+        setDiscountAmount(0);
+        return;
+      }
+
+      // Validate conditions
+      if (subtotal < Number(data.min_order_amount)) {
+        toast.error(`Minimum order amount for this coupon is ৳${data.min_order_amount}`);
+        return;
+      }
+
+      const now = new Date().toISOString();
+      if (data.valid_until && data.valid_until < now) {
+        toast.error('Coupon has expired');
+        return;
+      }
+
+      // Calculate discount
+      let discount = 0;
+      if (data.type === 'flat') {
+        discount = Number(data.value);
+      } else if (data.type === 'percentage') {
+        discount = (subtotal * Number(data.value)) / 100;
+        if (data.max_discount && discount > Number(data.max_discount)) {
+          discount = Number(data.max_discount);
+        }
+      }
+
+      setAppliedCoupon(data);
+      setDiscountAmount(discount);
+      toast.success('Coupon applied successfully!');
+    } catch (err) {
+      toast.error('Failed to validate coupon');
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setDiscountAmount(0);
+    setCouponCode('');
+  };
 
   const handlePlaceOrder = async () => {
     if (!selectedAddress) { toast.error('Please select an address'); return; }
@@ -110,9 +182,11 @@ export default function CheckoutPage() {
         address_id: finalAddressId,
         status: 'pending',
         subtotal,
+        discount_amount: discountAmount,
         shipping_fee: shipping,
         total_amount: total,
         shipping_zone: shippingZone,
+        coupon_id: appliedCoupon?.id || null,
       }).select('id, order_number').single();
 
       if (orderError) throw new Error('Failed to create order: ' + orderError.message);
@@ -218,7 +292,7 @@ export default function CheckoutPage() {
                 <div style={{ display: 'flex', gap: 12 }}>
                   <input className="input" placeholder="Upazila / Area" value={guestForm.upazila} onChange={e => setGuestForm({...guestForm, upazila: e.target.value})} style={{flex: 1}} />
                   <select className="input" style={{flex: 1}} value={guestForm.district} onChange={e => setGuestForm({...guestForm, district: e.target.value as string})}>
-                    {appConfig.shipping.zones.map(z => <option key={z.name} value={z.name}>{z.name}</option>)}
+                    {shippingConfig.zones.map((z: any) => <option key={z.name} value={z.name}>{z.name}</option>)}
                   </select>
                 </div>
               </div>
@@ -268,6 +342,48 @@ export default function CheckoutPage() {
           <div className="divider" />
           <div className="summary-row"><span>Subtotal</span><span>{formatCurrency(subtotal)}</span></div>
           <div className="summary-row"><span>Shipping <span style={{fontSize: 11, color: 'var(--primary)'}}>({shippingZone})</span></span><span>{formatCurrency(shipping)}</span></div>
+          
+          {discountAmount > 0 && (
+            <div className="summary-row text-success">
+              <span>Coupon Discount ({appliedCoupon?.code})</span>
+              <span>-{formatCurrency(discountAmount)}</span>
+            </div>
+          )}
+
+          <div className="coupon-section mt-4 mb-2">
+            {!appliedCoupon ? (
+              <div className="flex gap-2">
+                <input 
+                  className="input flex-1" 
+                  placeholder="Coupon Code" 
+                  value={couponCode} 
+                  onChange={e => setCouponCode(e.target.value)}
+                  style={{ height: 40, fontSize: 13 }}
+                />
+                <button 
+                  className="btn btn-primary" 
+                   onClick={handleApplyCoupon}
+                   disabled={validatingCoupon}
+                   style={{ padding: '0 20px', height: 40, fontSize: 13, fontWeight: 700 }}
+                >
+                  {validatingCoupon ? '...' : 'Apply'}
+                </button>
+              </div>
+            ) : (
+              <div className="applied-coupon flex items-center justify-between p-3 bg-green-50 rounded-xl border border-green-200">
+                <div className="flex items-center gap-2">
+                  <div className="bg-green-100 p-1.5 rounded-lg text-green-600">
+                    <Tag size={14} />
+                  </div>
+                  <span className="text-sm font-bold text-green-800">{appliedCoupon.code} applied!</span>
+                </div>
+                <button onClick={handleRemoveCoupon} className="text-red-500 hover:text-red-700 p-1">
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="divider" />
           <div className="summary-total"><span>Total to Pay</span><span className="price">{formatCurrency(total)}</span></div>
 

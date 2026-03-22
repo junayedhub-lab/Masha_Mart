@@ -9,10 +9,10 @@ export default function CategoryCircles({ categories }: Props) {
   if (!categories || categories.length === 0) return null;
 
   return (
-    <section className="container py-8 md:py-12">
+    <section className="container py-4 md:py-12 px-2 md:px-0">
 
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-6 md:gap-8 justify-center">
+      <div className="flex flex-wrap justify-center gap-4 md:gap-8 max-w-5xl mx-auto">
         {categories.map((category) => (
           <Link
             key={category.id}

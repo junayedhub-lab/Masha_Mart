@@ -14,18 +14,26 @@ export default function OrdersPage() {
 
   useEffect(() => {
     async function load() {
-      if (!user) return;
-      const { data } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-        
-      if (data) setOrders(data as Order[]);
-      setLoading(false);
+      if (!user) {
+        setLoading(false); // Must set false even when user is null
+        return;
+      }
+      try {
+        const { data } = await supabase
+          .from('orders')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+          
+        if (data) setOrders(data as Order[]);
+      } catch (err) {
+        console.error('Failed to load orders:', err);
+      } finally {
+        setLoading(false);
+      }
     }
     load();
-  }, [user]);
+  }, [user?.id]);
 
   if (loading) return <LoadingSpinner size={50} />;
 

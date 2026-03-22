@@ -14,7 +14,7 @@ export default function WishlistPage() {
 
   useEffect(() => {
     fetchWishlist();
-  }, [user]);
+  }, [user?.id]); // Use user?.id to avoid re-fetch when user object reference changes
 
   async function fetchWishlist() {
     if (!user) {

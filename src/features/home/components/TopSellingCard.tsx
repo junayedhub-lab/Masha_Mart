@@ -33,23 +33,29 @@ export default function TopSellingCard({ product }: TopSellingCardProps) {
 
   return (
     <div 
-      className="flex bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow h-full min-h-[180px]"
+      className="group flex flex-col sm:flex-row bg-white shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow h-full"
       onClick={() => navigate(`/products/${product.slug}`)}
     >
-      {/* Left Side: Image */}
-      <div className="w-[35%] bg-white p-2 flex items-center justify-center">
+      {/* Image Part */}
+      <div className="w-full sm:w-[42%] bg-white p-0 flex items-center justify-center relative bg-gray-50/50">
         <img 
           src={product.images?.[0] || 'https://via.placeholder.com/300'} 
           alt={product.name} 
-          className="w-full h-full object-contain"
+          className="w-full h-full aspect-square object-cover transition-transform duration-500 group-hover:scale-110"
         />
+        {/* Mobile Badge - only show when in mobile view */}
+        <div className="absolute top-0 right-0 sm:hidden">
+          <span className="bg-[#E74C3C] text-white text-[9px] font-bold px-3 py-1 flex items-center gap-1 uppercase">
+            <Bolt size={10} fill="white" /> Best Selling
+          </span>
+        </div>
       </div>
 
-      {/* Right Side: Info */}
-      <div className="w-[65%] p-4 flex flex-col justify-between relative">
-        {/* Badge */}
-        <div className="absolute top-0 right-0">
-          <span className="bg-[#E74C3C] text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg flex items-center gap-1 uppercase">
+      {/* Info Part */}
+      <div className="w-full sm:w-[58%] p-4 sm:p-5 flex flex-col justify-between relative">
+        {/* Desktop Badge - only show when in row view */}
+        <div className="absolute top-0 right-0 hidden sm:block">
+          <span className="bg-[#E74C3C] text-white text-[10px] font-bold px-3 py-1 flex items-center gap-1 uppercase">
             <Bolt size={10} fill="white" /> Best Selling
           </span>
         </div>
@@ -71,23 +77,23 @@ export default function TopSellingCard({ product }: TopSellingCardProps) {
           </div>
 
           {savedAmount > 0 && (
-            <span className="inline-block bg-[#DFF9FB] text-[#2C3E50] text-[10px] font-bold px-2 py-0.5 rounded-md mb-4 border border-[#CAD3C8]">
+            <span className="inline-block bg-[#E3F6F5] text-[#1E272E] text-[10px] font-bold px-2 py-0.5 rounded-md mb-4 border border-[#CAD3C8]">
               Save {formatCurrency(savedAmount)}
             </span>
           )}
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-2 mt-auto">
+        <div className="flex flex-col sm:flex-row gap-2 mt-auto">
           <button 
             onClick={handleAddToCart}
-            className="flex-1 flex items-center justify-center gap-1 border border-[#EA7C17] text-[#EA7C17] text-[10px] md:text-[11px] font-bold py-2 px-1 rounded-md hover:bg-[#EA7C17]/5 transition-colors"
+            className="w-full sm:flex-1 flex items-center justify-center gap-1 border border-[#EA7C17] text-[#EA7C17] text-[10px] md:text-[11px] font-bold py-2 px-1 rounded-none hover:bg-[#EA7C17]/5 transition-colors"
           >
             <ShoppingCart size={14} /> Add To Cart
           </button>
           <button 
             onClick={handleBuyNow}
-            className="flex-1 bg-[#EA7C17] text-white text-[10px] md:text-[11px] font-bold py-2 px-1 rounded-md hover:bg-[#D35400] transition-colors shadow-sm"
+            className="w-full sm:flex-1 bg-[#EA7C17] text-white text-[10px] md:text-[11px] font-bold py-2 px-1 rounded-none hover:bg-[#D35400] transition-colors shadow-sm"
           >
             Buy now
           </button>

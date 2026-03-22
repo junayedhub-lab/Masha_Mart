@@ -26,36 +26,43 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     async function loadOrder() {
-      if (!id) return;
-
-      const { data, error } = await (supabase as any)
-        .from('orders')
-        .select(`
-          *,
-          items:order_items(*),
-          payment:payments(*),
-          address:addresses(*)
-        `)
-        .eq('id', id)
-        .single();
-
-      if (error) {
-        console.error('Error fetching order:', error);
+      if (!id) {
+        setLoading(false);
+        return;
       }
-      if (data) {
-        setOrder(data as unknown as Order);
+      try {
+        const { data, error } = await (supabase as any)
+          .from('orders')
+          .select(`
+            *,
+            items:order_items(*),
+            payment:payments(*),
+            address:addresses(*)
+          `)
+          .eq('id', id)
+          .single();
 
-        // Fetch existing reviews for this order
-        const { data: revData } = await (supabase as any)
-          .from('reviews')
-          .select('*')
-          .eq('order_id', id);
-        if (revData) setReviews(revData);
+        if (error) {
+          console.error('Error fetching order:', error);
+        }
+        if (data) {
+          setOrder(data as unknown as Order);
+
+          // Fetch existing reviews for this order
+          const { data: revData } = await (supabase as any)
+            .from('reviews')
+            .select('*')
+            .eq('order_id', id);
+          if (revData) setReviews(revData);
+        }
+      } catch (err) {
+        console.error('Failed to load order:', err);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
     loadOrder();
-  }, [id, navigate]);
+  }, [id]); // removed navigate from deps — it's stable
 
   const handleCancelOrder = async () => {
     if (!order) return;

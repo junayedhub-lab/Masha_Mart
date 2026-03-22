@@ -3,21 +3,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingCart, Bell, User } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useCartStore } from '../../store/cartStore';
-import { appConfig } from '../../config/appConfig';
+import { useNotificationStore } from '../../store/notificationStore';
 
 export default function Navbar() {
   const { user } = useAuthStore();
   const cartCount = useCartStore(s => s.getCartCount());
+  const unreadNotifs = useNotificationStore(s => s.unreadCount);
   const navigate = useNavigate();
   // const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="navbar">
       <div className="navbar-inner container">
-        {/* Logo */}
         <Link to="/home" className="navbar-logo">
-          <span className="navbar-logo-icon">🛒</span>
-          <span className="navbar-logo-text gradient-text">{appConfig.brand.app_name}</span>
+          <img src="/logo.png" alt="Masha Mart Logo" className="w-8 h-8 rounded-lg shadow-sm" />
+          <span className="navbar-logo-text gradient-text font-black tracking-tighter">Masha<span className="text-rose-600">Mart</span></span>
         </Link>
 
         {/* Icons (Left Aligned) */}
@@ -36,6 +36,11 @@ export default function Navbar() {
 
               <Link to="/notifications" className="navbar-action-btn" title="Notifications">
                 <Bell size={20} />
+                {unreadNotifs > 0 && (
+                  <span className="navbar-cart-badge" style={{ background: '#FF4D4F' }}>
+                    {unreadNotifs > 9 ? '9+' : unreadNotifs}
+                  </span>
+                )}
               </Link>
               
               <Link to="/profile" className="navbar-action-btn hidden-mobile" title="Profile">

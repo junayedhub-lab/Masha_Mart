@@ -4,27 +4,42 @@ import BottomNav from './components/shared/BottomNav';
 import { useAuthStore } from './store/authStore';
 import { useCartStore } from './store/cartStore';
 import { useWishlistStore } from './store/wishlistStore';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Toaster } from 'react-hot-toast';
-
+import { useNotificationStore, startNotificationListener } from './store/notificationStore';
 import ScrollHandler from './components/shared/ScrollHandler';
 
 function App() {
   const { initialize, initialized, user } = useAuthStore();
-  const fetchCart = useCartStore(s => s.fetchCart);
-  const fetchWishlist = useWishlistStore(s => s.fetchWishlist);
   const location = useLocation();
+  // Use ref to track the notification cleanup function
+  const notifCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     initialize();
-  }, [initialize]);
+  }, []); // Only run once on mount
 
   useEffect(() => {
     if (user) {
-      fetchCart();
-      fetchWishlist(user.id);
+      // Use getState() to get stable function references - avoids stale closure issues
+      useCartStore.getState().fetchCart();
+      useWishlistStore.getState().fetchWishlist(user.id);
+      useNotificationStore.getState().fetchNotifications(user.id);
+      
+      // Start real-time notifications and store cleanup fn
+      if (notifCleanupRef.current) {
+        notifCleanupRef.current(); // cleanup previous listener first
+      }
+      notifCleanupRef.current = (startNotificationListener as any)(user.id);
+
+      return () => {
+        if (notifCleanupRef.current) {
+          notifCleanupRef.current();
+          notifCleanupRef.current = null;
+        }
+      };
     }
-  }, [user, fetchCart, fetchWishlist]);
+  }, [user?.id]); // Only re-run when user ID changes, not object reference
 
   // Hide Navbar and BottomNav on full-screen auth/onboarding pages
   const hideNavs = ['/login', '/signup', '/forgot-password', '/onboarding'].includes(location.pathname);

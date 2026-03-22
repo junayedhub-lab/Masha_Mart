@@ -65,10 +65,11 @@ export function getOrderStatusColor(status: string): string {
   return statusConfig?.color || '#9E9E9E';
 }
 
-export function getShippingFee(zone: string, subtotal: number): number {
-  if (appConfig.shipping.free_shipping_above > 0 && subtotal >= appConfig.shipping.free_shipping_above) {
+export function getShippingFee(zone: string, subtotal: number, customConfig?: any): number {
+  const config = customConfig || appConfig.shipping;
+  if (config.free_shipping_above > 0 && subtotal >= config.free_shipping_above) {
     return 0;
   }
-  const zoneConfig = appConfig.shipping.zones.find(z => z.name === zone);
-  return zoneConfig?.base_fee || appConfig.shipping.zones[0].base_fee;
+  const zoneConfig = config.zones.find((z: any) => z.name === zone);
+  return zoneConfig?.base_fee || config.zones[0]?.base_fee || 0;
 }

@@ -174,7 +174,7 @@ export interface Review {
 export interface Notification {
   id: string;
   user_id: string;
-  type: 'order' | 'offer' | 'system';
+  type: 'order' | 'offer' | 'review' | 'system';
   title: string;
   body: string | null;
   data: Record<string, unknown>;

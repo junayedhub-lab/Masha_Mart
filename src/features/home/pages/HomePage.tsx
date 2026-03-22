@@ -7,7 +7,8 @@ import CategoryCircles from '../components/CategoryCircles';
 import SecondaryBanners from '../components/SecondaryBanners';
 import ProductCard from '../../../components/shared/ProductCard';
 import TopSellingCard from '../components/TopSellingCard';
-import { ArrowRight, Star } from 'lucide-react';
+import FeaturedReviews from '../components/FeaturedReviews';
+import { ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const PRIMARY = '#E91E63';
@@ -55,11 +56,12 @@ export default function HomePage() {
         .order('created_at', { ascending: false })
         .limit(200);
 
-      // Fetch Reviews
+      // Fetch Featured Reviews
       const { data: reviews } = await supabase
         .from('reviews')
-        .select('*, user:profiles(full_name, avatar_url)')
-        .eq('status', 'approved')
+        .select('*, user:users(full_name, avatar_url)')
+        .eq('is_approved', true)
+        .eq('is_featured', true)
         .order('created_at', { ascending: false })
         .limit(6);
 
@@ -93,7 +95,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-white overflow-x-hidden" style={{ fontFamily: "'Nunito', 'Poppins', sans-serif" }}>
-      <main className="pb-24">
+      <main className="pb-10 md:pb-0">
 
         {/* ─── Hero Section ─── */}
         {isLoading ? (
@@ -114,18 +116,16 @@ export default function HomePage() {
 
         {/* ─── Featured Collection ─── */}
         {!isLoading && data?.featuredProducts && data.featuredProducts.length > 0 && (
-          <section className="bg-gray-50 py-16 md:py-24 border-y border-gray-100">
+          <section className="bg-gray-50 py-10 md:py-20 border-y border-gray-100">
             <div className="container">
-              <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-                <div>
-                  <h2 className="text-3xl font-black text-gray-900 tracking-tight mb-3">Top Selling</h2>
-                </div>
-                <Link to="/products" className="group flex items-center gap-2 text-rose-600 font-bold hover:text-rose-700 transition-colors">
-                  View full catalog <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              <div className="flex flex-col items-center justify-center mb-10 text-center">
+                <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight mb-2">Top Selling</h2>
+                <Link to="/products" className="group flex items-center gap-2 text-rose-600 font-bold hover:text-rose-700 transition-colors text-sm">
+                  View full catalog <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 max-w-6xl mx-auto">
+ 
+              <div className="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-8 max-w-6xl mx-auto px-1 md:px-0">
                 {data.featuredProducts.slice(0, 4).map(product => (
                   <TopSellingCard key={product.id} product={product} />
                 ))}
@@ -172,59 +172,7 @@ export default function HomePage() {
           <SecondaryBanners banners={data.banners.filter(b => b.display_order === 3 || b.display_order === 4)} />
         )}
 
-        {/* ─── Customer Testimonials ─── */}
-        {!isLoading && data?.reviews && data.reviews.length > 0 && (
-          <section className="bg-rose-50 py-20 mt-16 relative overflow-hidden">
-            {/* Background elements */}
-            <div className="absolute top-0 left-0 w-full h-full">
-              <div className="absolute -top-32 -left-32 w-96 h-96 bg-rose-200/50 rounded-full blur-3xl mix-blend-multiply" />
-              <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-amber-200/50 rounded-full blur-3xl mix-blend-multiply" />
-            </div>
 
-            <div className="relative container">
-              <div className="text-center mb-16">
-                <h2 className="text-3xl font-black text-gray-900 mb-4">Loved by Our Customers</h2>
-                <p className="text-gray-600 max-w-2xl mx-auto font-medium">Don't just take our word for it — read what the Masha Mart community has to say about our premium products.</p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                {data.reviews.slice(0, 3).map((review) => (
-                  <div key={review.id} className="bg-white p-8 rounded-3xl shadow-xl shadow-gray-200/50 border border-white hover:-translate-y-2 transition-transform duration-300">
-                    <div className="flex gap-1 mb-5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} size={18} fill={i < review.rating ? PRIMARY : '#f1f5f9'} stroke="none" />
-                      ))}
-                    </div>
-                    {/* Text block with min-height for uniform cards */}
-                    <div className="min-h-[100px] mb-6 relative">
-                      <span className="absolute -top-6 -left-4 text-7xl text-gray-100 font-serif leading-none select-none">"</span>
-                      <p className="text-gray-600 italic font-medium relative z-10 leading-relaxed text-sm md:text-base line-clamp-4">
-                        {review.title && <span className="block font-bold text-gray-800 not-italic mb-1">{review.title}</span>}
-                        {review.body || "Great organic product, highly recommended!"}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-4 pt-4 border-t border-gray-100">
-                      {review.user?.avatar_url ? (
-                        <img src={review.user.avatar_url} alt={review.user.full_name ?? 'User'} className="w-12 h-12 rounded-full object-cover shadow-sm bg-gray-50 border border-gray-100" />
-                      ) : (
-                        <div className="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-black shadow-sm" style={{ background: `linear-gradient(135deg, ${PRIMARY}, #FF6F00)` }}>
-                          {(review.user?.full_name ?? 'C')[0].toUpperCase()}
-                        </div>
-                      )}
-                      <div>
-                        <p className="font-extrabold text-gray-900 text-sm">{review.user?.full_name ?? 'Happy Customer'}</p>
-                        <p className="text-xs font-bold text-green-600 uppercase tracking-widest mt-0.5 opacity-80 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 bg-green-500 rounded-full inline-block" /> Verified
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* ─── Empty state ─── */}
         {!isLoading && (data?.allProducts?.length ?? 0) === 0 && (data?.categories?.length ?? 0) === 0 && (
@@ -248,6 +196,9 @@ export default function HomePage() {
         )}
 
       </main>
+
+      {/* ─── Featured Reviews ─── */}
+      <FeaturedReviews reviews={data?.reviews || []} />
 
       {/* ─── Footer ─── */}
       <HomeFooter />

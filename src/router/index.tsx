@@ -13,10 +13,17 @@ import OrdersPage from '../features/orders/pages/OrdersPage';
 import OrderSuccessPage from '../features/orders/pages/OrderSuccessPage';
 import OrderDetailsPage from '../features/orders/pages/OrderDetailsPage';
 import ProfilePage from '../features/profile/pages/ProfilePage';
+import AddressPage from '../features/profile/pages/AddressPage';
+import SettingsPage from '../features/profile/pages/SettingsPage';
 import ProtectedRoute from '../components/shared/ProtectedRoute';
 import SearchPage from '../features/products/pages/SearchPage';
 import WishlistPage from '../features/profile/pages/WishlistPage';
 import NotificationsPage from '../features/profile/pages/NotificationsPage';
+import ShippingPage from '../features/home/pages/ShippingPage';
+import ReturnsPage from '../features/home/pages/ReturnsPage';
+import FAQPage from '../features/home/pages/FAQPage';
+import AboutPage from '../features/home/pages/AboutPage';
+import TrackOrderPage from '../features/home/pages/TrackOrderPage';
 
 export const router = createBrowserRouter([
   {
@@ -80,6 +87,14 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute><ProfilePage /></ProtectedRoute>,
       },
       {
+        path: '/profile/addresses',
+        element: <ProtectedRoute><AddressPage /></ProtectedRoute>,
+      },
+      {
+        path: '/profile/settings',
+        element: <ProtectedRoute><SettingsPage /></ProtectedRoute>,
+      },
+      {
         path: '/search',
         element: <SearchPage />,
       },
@@ -90,6 +105,26 @@ export const router = createBrowserRouter([
       {
         path: '/notifications',
         element: <ProtectedRoute><NotificationsPage /></ProtectedRoute>,
+      },
+      {
+        path: '/shipping',
+        element: <ShippingPage />,
+      },
+      {
+        path: '/returns',
+        element: <ReturnsPage />,
+      },
+      {
+        path: '/faq',
+        element: <FAQPage />,
+      },
+      {
+        path: '/about',
+        element: <AboutPage />,
+      },
+      {
+        path: '/track',
+        element: <TrackOrderPage />,
       },
     ],
   },

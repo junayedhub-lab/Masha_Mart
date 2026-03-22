@@ -1,54 +1,35 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
+import { useNotificationStore } from '../../../store/notificationStore';
 import type { Notification } from '../../../types';
 import LoadingSpinner from '../../../components/shared/LoadingSpinner';
 import { Bell, Package, Tag, Info } from 'lucide-react';
 import { formatDate } from '../../../lib/utils';
-import toast from 'react-hot-toast';
 
 export default function NotificationsPage() {
   const { user } = useAuthStore();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const { notifications, loading, markAsRead } = useNotificationStore();
 
   useEffect(() => {
-    async function fetchNotifications() {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const { data, error } = await (supabase as any)
-          .from('notifications')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false });
-        
-        if (error) console.error('Error fetching notifications:', error);
-        if (data) setNotifications(data);
-      } catch (err) {
-        console.error('Exception fetching notifications:', err);
-      } finally {
-        setLoading(false);
-      }
+    if (user?.id) {
+      // Use getState() to avoid function reference in deps causing infinite loop
+      useNotificationStore.getState().fetchNotifications(user.id);
     }
-    fetchNotifications();
-  }, [user]);
+  }, [user?.id]); // Only re-run when user ID changes
 
-  const markAsRead = async (id: string, is_read: boolean) => {
-    if (is_read) return; // already read
-    
-    // Optimistic update
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-    
-    const { error } = await (supabase as any)
-      .from('notifications')
-      .update({ is_read: true })
-      .eq('id', id);
-      
-    if (error) {
-      toast.error('Failed to update notification');
+  const handleNotificationClick = (notif: Notification) => {
+    if (!notif.is_read) {
+      markAsRead(notif.id);
+    }
+
+    if (notif.type === 'order' && (notif.data as any)?.order_id) {
+      navigate(`/orders/${(notif.data as any).order_id}`);
+    } else if (notif.type === 'review' && (notif.data as any)?.product_id) {
+      navigate(`/products/${(notif.data as any).product_id}`);
+    } else if (notif.type === 'offer') {
+      navigate('/home');
     }
   };
 
@@ -60,7 +41,7 @@ export default function NotificationsPage() {
     }
   };
 
-  if (loading) return <LoadingSpinner size={50} />;
+  if (loading && notifications.length === 0) return <LoadingSpinner size={50} />;
 
   return (
     <div className="container" style={{ paddingTop: 20 }}>
@@ -75,17 +56,22 @@ export default function NotificationsPage() {
       ) : (
         <div className="notifications-list">
           {notifications.map(notif => (
-            <div 
-              key={notif.id} 
+            <div
+              key={notif.id}
               className={`notification-card card card-flat ${!notif.is_read ? 'unread' : ''}`}
-              onClick={() => markAsRead(notif.id, notif.is_read)}
+              onClick={() => handleNotificationClick(notif)}
             >
               <div className="notif-icon-wrap">
                 {getIcon(notif.type)}
               </div>
               <div className="notif-content">
                 <div className="notif-header">
-                  <h4 className="notif-title">{notif.title}</h4>
+                  <div className="notif-meta">
+                    <span className={`notif-type-badge ${notif.type}`}>
+                      {notif.type === 'order' ? 'Order' : notif.type === 'offer' ? 'Offer' : 'Update'}
+                    </span>
+                    <h4 className="notif-title">{notif.title}</h4>
+                  </div>
                   <span className="notif-time">{formatDate(notif.created_at)}</span>
                 </div>
                 {notif.body && <p className="notif-body">{notif.body}</p>}
@@ -115,6 +101,31 @@ export default function NotificationsPage() {
         .notification-card:hover {
           background: var(--surface-hover);
         }
+        .notif-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          width: 100%;
+        }
+        .notif-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .notif-type-badge {
+          font-size: 10px;
+          font-weight: 800;
+          text-transform: uppercase;
+          background: #f1f5f9;
+          color: #64748b;
+          padding: 2px 6px;
+          border-radius: 4px;
+          width: fit-content;
+          letter-spacing: 0.05em;
+        }
+        .notif-type-badge.order { background: #eff6ff; color: #3b82f6; }
+        .notif-type-badge.offer { background: #fff7ed; color: #f97316; }
+        
         .notification-card.unread {
           background: var(--primary-50);
           border-color: var(--primary-light);

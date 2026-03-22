@@ -3,6 +3,9 @@ import { supabase } from '../lib/supabase';
 import type { User } from '../types';
 import type { Session } from '@supabase/supabase-js';
 
+// Module-level guard to prevent multiple auth listeners from being registered
+let authListenerRegistered = false;
+
 interface AuthState {
   user: User | null;
   session: Session | null;
@@ -26,6 +29,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   initialized: false,
 
   initialize: async () => {
+    // Prevent re-initialization if already done
+    if (get().initialized) return;
+
     try {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -34,15 +40,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         await get().fetchProfile(session.user.id);
       }
       
-      // Listen for auth changes
-      supabase.auth.onAuthStateChange(async (_event: any, session: any) => {
-        set({ session });
-        if (session?.user) {
-          await get().fetchProfile(session.user.id);
-        } else {
-          set({ user: null });
-        }
-      });
+      // Only register the auth listener once for the lifetime of the app
+      if (!authListenerRegistered) {
+        authListenerRegistered = true;
+        supabase.auth.onAuthStateChange(async (_event: any, session: any) => {
+          set({ session });
+          if (session?.user) {
+            await get().fetchProfile(session.user.id);
+          } else {
+            set({ user: null });
+          }
+        });
+      }
     } finally {
       set({ initialized: true });
     }
