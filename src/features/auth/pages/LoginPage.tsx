@@ -244,6 +244,23 @@ export default function LoginPage() {
         .auth-footer-link:hover {
           text-decoration: underline;
         }
+        @media (max-width: 640px) {
+          .auth-page {
+            padding: 16px;
+          }
+          .auth-container {
+            padding: 32px 24px;
+            border-radius: var(--radius-lg);
+          }
+          .auth-title {
+            font-size: 22px;
+          }
+        }
+        @media (max-width: 400px) {
+          .auth-container {
+            padding: 24px 20px;
+          }
+        }
       `}</style>
     </div>
   );

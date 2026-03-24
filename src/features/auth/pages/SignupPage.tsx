@@ -47,15 +47,15 @@ export default function SignupPage() {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <div className="auth-header text-center">
-          <Link to="/home" className="inline-block mb-6 group">
+          <Link to="/home" className="inline-block mb-4 sm:mb-6 group">
             <img 
               src="/logo.png" 
               alt="Masha Mart" 
-              className="w-20 h-20 mx-auto rounded-3xl shadow-xl transition-transform duration-500 group-hover:scale-110" 
+              className="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl shadow-xl transition-transform duration-500 group-hover:scale-110" 
             />
           </Link>
-          <h1 className="text-3xl font-black text-gray-900 tracking-tight">Create Account</h1>
-          <p className="text-gray-500 mt-2 font-medium">Join <span className="text-rose-600 font-bold">{appConfig.brand.app_name}</span> community</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Create Account</h1>
+          <p className="text-gray-500 mt-2 text-sm sm:text-base font-medium">Join <span className="text-rose-600 font-bold">{appConfig.brand.app_name}</span> community</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form space-y-5">
@@ -65,7 +65,7 @@ export default function SignupPage() {
               <User size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-500 transition-colors" />
               <input 
                 type="text" 
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium" 
+                className="w-full pl-11 sm:pl-12 pr-4 py-3 sm:py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium text-sm sm:text-base" 
                 placeholder="John Doe" 
                 value={fullName} 
                 onChange={e => setFullName(e.target.value)} 
@@ -79,7 +79,7 @@ export default function SignupPage() {
               <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-500 transition-colors" />
               <input 
                 type="email" 
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium" 
+                className="w-full pl-11 sm:pl-12 pr-4 py-3 sm:py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium text-sm sm:text-base" 
                 placeholder="you@example.com" 
                 value={email} 
                 onChange={e => setEmail(e.target.value)} 
@@ -94,7 +94,7 @@ export default function SignupPage() {
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-500 transition-colors" />
               <input 
                 type={showPass ? 'text' : 'password'} 
-                className="w-full pl-12 pr-12 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium" 
+                className="w-full pl-11 sm:pl-12 pr-11 sm:pr-12 py-3 sm:py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium text-sm sm:text-base" 
                 placeholder="Min 6 characters" 
                 value={password} 
                 onChange={e => setPassword(e.target.value)} 
@@ -115,7 +115,7 @@ export default function SignupPage() {
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-500 transition-colors" />
               <input 
                 type="password" 
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium" 
+                className="w-full pl-11 sm:pl-12 pr-4 py-3 sm:py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:bg-white focus:border-rose-500 transition-all outline-none font-medium text-sm sm:text-base" 
                 placeholder="Re-enter password" 
                 value={confirmPassword} 
                 onChange={e => setConfirmPassword(e.target.value)} 
@@ -125,11 +125,11 @@ export default function SignupPage() {
 
           <motion.button 
             type="submit" 
-            className="w-full py-4 rounded-2xl text-white font-bold shadow-xl transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: `linear-gradient(135deg, ${appConfig.theme.primary_color}, ${appConfig.theme.primary_dark})` }}
             disabled={loading}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
+            className="w-full py-3.5 sm:py-4 rounded-2xl text-white font-bold shadow-xl transition-all hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
           >
             {loading ? <span className="flex items-center justify-center gap-2"><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creating...</span> : <>Create Account <ArrowRight size={18} className="inline ml-2" /></>}
           </motion.button>
@@ -142,7 +142,7 @@ export default function SignupPage() {
 
         {appConfig.auth.google_oauth && (
           <button 
-            className="w-full flex items-center justify-center gap-3 py-4 border-2 border-gray-100 rounded-2xl font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all active:scale-95" 
+            className="w-full flex items-center justify-center gap-3 py-3.5 sm:py-4 border-2 border-gray-100 rounded-2xl font-bold text-gray-700 hover:bg-gray-50 hover:border-gray-200 transition-all active:scale-95 text-sm sm:text-base" 
             onClick={() => useAuthStore.getState().signInWithGoogle()}
           >
             <svg width="20" height="20" viewBox="0 0 24 24">
@@ -171,7 +171,7 @@ export default function SignupPage() {
         }
         .auth-container {
           width: 100%;
-          max-width: 480px;
+          max-width: 440px;
           background: white;
           border-radius: 40px;
           padding: 60px 40px;
@@ -180,9 +180,17 @@ export default function SignupPage() {
           backdrop-filter: blur(10px);
         }
         @media (max-width: 640px) {
+          .auth-page {
+            padding: 20px 16px;
+          }
           .auth-container {
             padding: 40px 24px;
             border-radius: 32px;
+          }
+        }
+        @media (max-width: 400px) {
+          .auth-container {
+            padding: 32px 20px;
           }
         }
       `}</style>

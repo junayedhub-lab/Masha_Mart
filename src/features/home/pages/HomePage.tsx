@@ -103,8 +103,8 @@ export default function HomePage() {
             <div className="w-full h-full bg-gray-100 rounded-3xl animate-pulse" />
           </div>
         ) : (
-          <HeroBanner 
-            banners={data?.banners ? data.banners.filter(b => b.display_order <= 1) : []} 
+          <HeroBanner
+            banners={data?.banners ? data.banners.filter(b => b.display_order <= 1) : []}
             staticBanner={data?.banners ? data.banners.find(b => b.display_order === 2) : undefined}
           />
         )}
@@ -116,7 +116,7 @@ export default function HomePage() {
 
         {/* ─── Featured Collection ─── */}
         {!isLoading && data?.featuredProducts && data.featuredProducts.length > 0 && (
-          <section className="bg-gray-50 py-10 md:py-20 border-y border-gray-100">
+          <section className="bg-gray-50 py-8 md:py-12 border-y border-gray-100">
             <div className="container">
               <div className="flex flex-col items-center justify-center mb-10 text-center">
                 <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight mb-2">Top Selling</h2>
@@ -124,7 +124,7 @@ export default function HomePage() {
                   View full catalog <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
- 
+
               <div className="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-8 max-w-6xl mx-auto px-1 md:px-0">
                 {data.featuredProducts.slice(0, 4).map(product => (
                   <TopSellingCard key={product.id} product={product} />

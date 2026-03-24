@@ -61,6 +61,88 @@ export default function ForgotPasswordPage() {
           </Link>
         </p>
       </motion.div>
+      <style>{`
+        .auth-page {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8eaf6 100%);
+        }
+        .auth-container {
+          width: 100%;
+          max-width: 420px;
+          background: var(--surface);
+          border-radius: var(--radius-xl);
+          padding: 40px 32px;
+          box-shadow: var(--shadow-xl);
+        }
+        .auth-header {
+          text-align: center;
+          margin-bottom: 32px;
+        }
+        .auth-logo {
+          font-size: 48px;
+          margin-bottom: 16px;
+        }
+        .auth-title {
+          font-size: 26px;
+          font-weight: 800;
+          color: var(--text-primary);
+          margin-bottom: 8px;
+        }
+        .auth-subtitle {
+          font-size: 14px;
+          color: var(--text-secondary);
+        }
+        .auth-form {
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+        .auth-input-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+        }
+        .auth-input-icon {
+          position: absolute;
+          left: 14px;
+          color: var(--text-muted);
+          pointer-events: none;
+        }
+        .auth-input {
+          padding-left: 42px;
+        }
+        .auth-footer {
+          text-align: center;
+          margin-top: 24px;
+          font-size: 14px;
+          color: var(--text-secondary);
+        }
+        .auth-footer-link {
+          color: var(--primary);
+          font-weight: 600;
+        }
+        @media (max-width: 640px) {
+          .auth-page {
+            padding: 16px;
+          }
+          .auth-container {
+            padding: 32px 24px;
+            border-radius: var(--radius-lg);
+          }
+          .auth-title {
+            font-size: 22px;
+          }
+        }
+        @media (max-width: 400px) {
+          .auth-container {
+            padding: 24px 20px;
+          }
+        }
+      `}</style>
     </div>
   );
 }
